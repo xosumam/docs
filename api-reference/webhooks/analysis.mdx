@@ -9,3 +9,17 @@ icon: 'webhook'
 </Info>
 
 Verify the `secret` field matches your `webhookSecret`, return `200 OK` quickly, and process the `results` map asynchronously. Each entry in `results` is keyed by the checklist question ID; see `AnalysisResultEntry` in the schema below for the per-question shape.
+
+Each entry also has `type`, the question type. For **Categorization** questions (`type: "category"`), `answer` is the chosen category ID (for example `"c2"`), or an array of IDs if the question allows several categories, and `categories` lists the chosen categories with their names:
+
+```json
+"4a8d0c11-reason": {
+  "answer": "c2",
+  "comment": "The customer said: \"My card was blocked yesterday.\"",
+  "question": "Why did the customer call?",
+  "type": "category",
+  "categories": [{ "id": "c2", "name": "Card issue" }]
+}
+```
+
+`"other"` means the call fit none of the categories, and `"cannot_tell"` means the call was too short or unclear to decide; in both cases `categories` is empty. Category IDs stay the same when a category is renamed, so map them in your system by `id`, not by name.

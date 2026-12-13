@@ -36,6 +36,24 @@ Context helps AI understand your business rules. Add your sales script, required
 - **Yes / No** — when the answer can only be yes or no.
 - **Yes / No / Partially** — when partial completion is possible.
 - **Grade 1-10** — when you need a quality score.
+- **Open comment** — the AI writes a short coach-style review of the call (what went well, what went wrong, key moments). Describe the focus, style and length in the instructions.
+- **Categorization** — you list the categories, and the AI puts each call into the one that fits. Turn on **Allow several categories** if one call can belong to more than one. "Other" and "Cannot determine" are added automatically.
+
+## Categorization examples
+
+Add 2–30 categories, each with a name and an optional one-line description that helps the AI choose. Some ideas:
+
+- **Why did the customer call?** Card issue · Loan question · Complaint · Balance check
+- **How did the sales call end?** Sale closed · Follow-up booked · Not interested · Callback requested
+- **What was the complaint about?** Delivery delay · Wrong item · Price / billing · Staff behaviour
+- **Which product was discussed?** Your products or tariffs
+- **Lead quality:** Hot · Warm · Cold
+
+In the results table you can filter by category and see how many calls fall into each one.
+
+<Note>
+  Renaming a category keeps its ID, so past calls and API integrations keep working. Switching a question between one and several categories saves it as a new question with a new ID.
+</Note>
 
 ## Good question examples
 
