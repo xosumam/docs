@@ -166,23 +166,53 @@ components:
 
     AnalysisResultEntry:
       type: object
-      description: >
-        One checklist question result entry. The shape depends on checklist question type:
-        - yes_no: answer is "yes" | "no" | "cannot_tell"
-        - grade_1_10: answer is a number (typically 1-10)
+      description: |
+        One checklist question result entry. The shape of `answer` depends on the question `type`:
+
+        - `yes_no`: "yes" | "no" | "cannot_tell"
+        - `yes_no_partially`: "yes" | "partially" | "no" | "cannot_tell"
+        - `grade_1_10`: an integer from 1 to 10, or "cannot_tell"
+        - `open_text` (Open comment): the AI-written review of the call, as text. No `comment`.
+        - `category` (Categorization): the chosen category ID (e.g. "c2"); an array of IDs
+          when the question allows several categories; "other" when the call fits none of
+          the categories; or "cannot_tell". `categories` gives the readable names.
+
+        Category IDs never change when a category is renamed, so key your integration on `id`.
       properties:
         answer:
           oneOf:
             - type: string
             - type: number
-          description: The answer value for the checklist question.
+            - type: array
+              items:
+                type: string
+          description: The answer value for the checklist question (see the shapes above).
         comment:
           type: string
-          description: Brief justification (often includes quotes/reasoning).
+          description: Brief justification (often includes quotes/reasoning). Absent for `open_text`.
         question:
           type: string
           nullable: true
           description: The human-readable question text (enriched by the backend when available).
+        type:
+          type: string
+          nullable: true
+          enum: [yes_no, yes_no_partially, grade_1_10, open_text, category]
+          description: The question type the call was analyzed with.
+        categories:
+          type: array
+          description: >
+            Only for `category` questions: the chosen categories with their names, as they were
+            when the call was analyzed. Empty when the answer is "other" or "cannot_tell".
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                example: c2
+              name:
+                type: string
+                example: Card issue
 
     WebhookAnalysisPayload:
       type: object
@@ -217,6 +247,30 @@ components:
             Map keyed by checklist question ID, where each value contains the analysis result.
           additionalProperties:
             $ref: '#/components/schemas/AnalysisResultEntry'
+          example:
+            9f1c2b7e-intro:
+              answer: "yes"
+              comment: "The operator said: \"Hello, this is Anna from Xosum.\""
+              question: "Did the operator introduce themselves?"
+              type: yes_no
+            4a8d0c11-reason:
+              answer: c2
+              comment: "The customer said: \"My card was blocked yesterday.\""
+              question: "Why did the customer call?"
+              type: category
+              categories:
+                - id: c2
+                  name: Card issue
+            7b3e9f20-topics:
+              answer: [c1, c4]
+              comment: "Complaint about a fee, then asked about a loan."
+              question: "Which topics came up?"
+              type: category
+              categories:
+                - id: c1
+                  name: Complaint
+                - id: c4
+                  name: Loan question
         link:
           type: string
           format: uri
