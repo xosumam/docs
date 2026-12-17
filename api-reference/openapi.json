@@ -59,6 +59,28 @@ components:
           type: string
           format: uri
           description: A pre-signed URL for uploading the `.mp3` audio file using a PUT request. This URL is valid for 1 hour.
+        remaining_seconds:
+          type: integer
+          description: Transcription time left on the account, in seconds. A file longer than this is not transcribed.
+          example: 14400
+
+    InsufficientMinutesResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: What happened, in plain words.
+        code:
+          type: string
+          enum: [insufficient_minutes]
+          description: Check this value in your code, not the text in `error`.
+        remaining_seconds:
+          type: integer
+          description: Transcription time left on the account, in seconds.
+      example:
+        error: "Less than 1 minute of transcription time is left on this account, so this job was not created. Buy more at https://app.xosum.am/pricing, then try again."
+        code: insufficient_minutes
+        remaining_seconds: 2
 
     GetTranscriptionResponse:
       type: object
@@ -305,6 +327,12 @@ paths:
           description: Invalid request payload.
         '401':
           description: Unauthorized – missing or invalid API key.
+        '402':
+          description: Less than 1 minute of transcription time is left on the account. No job was created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InsufficientMinutesResponse'
         '403':
           description: Forbidden – The provided `checklistId` is invalid or does not belong to the authenticated user.
         '500':

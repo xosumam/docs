@@ -14,3 +14,8 @@ Once processing finishes, the result is available two ways — pick whichever fi
 
 - **Webhook (push)** — Xosum POSTs the transcript to a URL you host. See [Receive Transcription](/api-reference/webhooks/transcription).
 - **Polling (pull)** — call [`GET /api/getTranscription`](/api-reference/endpoint/get-transcription) with the `docId` until `status` is `transcribed`. Recommended when you can't expose a publicly reachable webhook receiver.
+
+## When transcription time runs out
+
+- **Less than 1 minute left on the account:** the answer is `402` with `code: "insufficient_minutes"`, and no job is created. Buy more time on the [pricing page](https://app.xosum.am/pricing), then send the request again.
+- **The file is longer than the time left:** we only learn its length after the upload, so the job is created and then fails with the reason `Insufficient remaining seconds`. To avoid this, compare the file's length with `remaining_seconds` in the `200` answer before you upload.
