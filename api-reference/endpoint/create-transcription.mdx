@@ -15,6 +15,28 @@ Once processing finishes, the result is available two ways — pick whichever fi
 - **Webhook (push)** — Xosum POSTs the transcript to a URL you host. See [Receive Transcription](/api-reference/webhooks/transcription).
 - **Polling (pull)** — call [`GET /api/getTranscription`](/api-reference/endpoint/get-transcription) with the `docId` until `status` is `transcribed`. Recommended when you can't expose a publicly reachable webhook receiver.
 
+## Recording language and custom words
+
+Both are optional. Without them, the recording is transcribed as Armenian, as before.
+
+- **`language`**: the language spoken in the recording. Leave it out for Armenian (`hy`). Use `auto` to let the service detect it; for Armenian recordings `hy` is more accurate than `auto`. Supported codes: `hy`, `en`, `ru`, `fr`, `es`, `de`, `it`, `pt`, `el`, `ka`, `uk`, `tr`, `ar`, `fa`, `hi`, `zh`, `ja`, `ko`, `pl`, `nl`, `bg`.
+- **`customWords`**: up to 30 names, brands and rare terms that come up in the recording, written exactly as you want them in the text. Each entry is 1–3 words and at most 50 characters. Use one spelling per name (Armenian or Latin letters, not both), and leave out common words and long phrases: the transcript may use your wording even where the speaker said it a little differently.
+
+```bash
+curl -X POST https://app.xosum.am/api/createTranscription \
+  -H "Authorization: Bearer $XOSUM_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+        "type": "phone_call",
+        "language": "ru",
+        "customWords": ["Narek Avetisyan", "Brightvale", "KPI dashboard"]
+      }'
+```
+
+An unknown `language`, or `customWords` that is not a list of strings, has more than 30 entries or has an entry that is too long, is refused with `400`, and `error` says what to fix. No job is created in that case.
+
+When the transcript is ready, [`GET /api/getTranscription`](/api-reference/endpoint/get-transcription) returns `language` (what you asked for), `languageCode` (the transcript's language, e.g. `ru-RU`), `detectedLanguage` (for `auto`: what was heard) and `customWordsUsed`.
+
 ## When transcription time runs out
 
 - **Less than 1 minute left on the account:** the answer is `402` with `code: "insufficient_minutes"`, and no job is created. Buy more time on the [pricing page](https://app.xosum.am/pricing), then send the request again.

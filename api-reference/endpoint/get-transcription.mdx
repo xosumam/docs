@@ -45,11 +45,13 @@ while True:
 
 ## Response field availability
 
-The base fields (`docId`, `status`, `createdAt`, `type`, `duration`, `metadata`) are always returned. The fields below appear only once `status` reaches a terminal value:
+The base fields (`docId`, `status`, `createdAt`, `type`, `duration`, `metadata`, `language`, `customWords`) are always returned. The fields below appear only once `status` reaches a terminal value:
 
 | When `status` is | Additional fields |
 | --- | --- |
-| `transcribed` | `transcription`, `title`, `resolution`, `languageCode` |
+| `transcribed` | `transcription`, `title`, `resolution`, `languageCode`, `detectedLanguage`, `customWordsUsed` |
 | `failed` | `error` |
+
+`language` is the language asked for when the job was created (`hy` when none was given). `languageCode` is the transcript's language as a BCP-47 code (`hy-AM`, `ru-RU`, …); for `language: auto` it is the language that was detected, which `detectedLanguage` also gives as a short code (`ru`). `customWordsUsed` is `true` when your custom words were used.
 
 The `transcription` field contains plain text when `type` is `single_voice` and diarized text with inline `Խոսնակ 1:` / `Խոսնակ 2:` speaker labels when `type` is `phone_call`.
