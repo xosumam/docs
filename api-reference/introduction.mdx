@@ -68,6 +68,8 @@ This endpoint generates a signed upload URL and a `docId` you'll use to track th
 }
 ```
 
+Optional: `language` (the language spoken, `hy` when left out, or `auto` to detect it) and `customWords` (up to 30 names and rare terms to spell right). See [Create Transcription](/api-reference/endpoint/create-transcription#recording-language-and-custom-words).
+
 The `type` field is required and also controls how the resulting transcript is shaped:
 
 - **`single_voice`** → plain transcript, no speaker labels. Use for monologues, dictations, single-speaker recordings.
@@ -159,7 +161,9 @@ Sample response while still processing:
   "createdAt": "2026-05-17T16:22:23.892Z",
   "type": "single_voice",
   "duration": null,
-  "metadata": { "filename": "interview1" }
+  "metadata": { "filename": "interview1" },
+  "language": "hy",
+  "customWords": []
 }
 ```
 
@@ -173,10 +177,14 @@ Sample response once complete:
   "type": "single_voice",
   "duration": 62,
   "metadata": { "filename": "interview1" },
+  "language": "hy",
+  "customWords": [],
   "transcription": "Սա վերծանված տեքստն է",
   "title": "...",
   "resolution": "...",
-  "languageCode": "hy-AM"
+  "languageCode": "hy-AM",
+  "detectedLanguage": null,
+  "customWordsUsed": false
 }
 ```
 
